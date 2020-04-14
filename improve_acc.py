@@ -1,14 +1,10 @@
 __author__ = 'bamboo'
 import argparse
-import copy
 import re
 import os
-from datetime import datetime
 from functools import cmp_to_key
-from functools import reduce
 
 import numpy as np
-import pandas as pd
 from to_text import cv2json
 
 setting_path = os.path.realpath(__file__)
@@ -105,7 +101,12 @@ def run(inputfile):
 
 
 if __name__ == '__main__':
+    from invoice2data import extract_data
 
-    inputfile = '/Users/cuongtranhuu/OneDrive/projects/invoice_freelancer/Invoice.pdf'
+    inputfile = '/Users/cuongtranhuu/OneDrive/projects/invoice_freelancer/AmazonWebServices.pdf'
 
-    run(inputfile)
+    result = extract_data(inputfile)
+    print(result)
+
+
+    # run(inputfile)
