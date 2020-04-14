@@ -1,0 +1,6 @@
+Step 1: Duplicate file project mới với tên export_tên_project_gốc
+Step 2: Xóa các file ko cần thiết
+Step 3: Vào file convert_py_to_cy.py và thay đường dẫn path_project cho phù hợp
+Step 4: vào thư mục chứa file setup.py chạy 2 câu lệnh:
+python3 setup.py build_ext --inplace
+python3 convert_py_to_cy.py build_ext --inplace
