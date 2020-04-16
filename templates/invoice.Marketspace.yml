@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+issuer: OLAM AMERICAS INC.
+fields:
+  amount: INVOICE\s+AMOUNT\s+:\s+[\$A-Za-z()]*([0-9,.]+)
+  date: INVOICE\s+DATE\s+:\s+(\d{2}.\d{2}.\d{4})
+  invoice_number: INVOICE\s+NUMBER\s+:\s+(\w+)
+  buyerName: SHIP\s+TO\s+PARTY\s+:\s+([^\r\n]{50})
+  static_sellerName: Olam Americas Inc
+  money_unit: CURRENCY\s+:\s+(\w+)
+  supplierName: SHIPPER\s+:\s+([^\r\n]+)
+  supplierAddress: PLACE\s+OF\s+DELIVERY\s+:\s+([^\r\n]+)
+  containerNo: CONTAINER\sNUMBER\s+:\s+([^\r\n]+)
+  terms: INCOTERMS\s+:\s+([^\r\n]+)
+  billOfLandingRef: BL\sNO/DATE\s+:\s+([^\r\n]+)
+  releaseDate: GOODS\s+RELEASED\s+ON\s+:\s+([^\r\n]+)
+  PONo: OAI\s+PO\s+NUMBER\s+:\s+([^\r\n]+)
+  orderNo: OAI\s+ORDER\s+NO\s+:\s+([^\r\n]+)
+  fdaRegistrationNo: FDA\s+REGISTRATION\s+NO\s+:\s+([^\r\n]+)
+  cartonCount: Carton\s+Count\s+:\s+([^\r\n]+)
+  packingType: Packging\s+Type\s+:\s+([^\r\n]+)
+  wareHouseRelease: WAREHOUSE\s+RELEASE\s+:\s+([^\r\n]+)
+lines:
+  start: Item\s+Description\s+Order\s+Qty\s+Shipped\s+Qty\s+UOM\s+Unit\s+Weight\s+Unit\s+Price\([a-zA-Z]+\)\s+PER\s+Value\([a-zA-Z]+\)\s+
+  end: TOTAL[:]+
+  first_line: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
+  line: '^\s+(?P<description>.+)$'
+  types:
+     orderQty: float
+     shipQty: float
+     unitWt: float
+     pricePerUnit: float
+     total: float
+keywords:
+  - AMERICAS INC
+  - OLAM
+options:
+  decimal_separator: "."
+
