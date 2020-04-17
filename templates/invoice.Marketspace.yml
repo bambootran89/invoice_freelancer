@@ -10,16 +10,16 @@ fields:
   taxPercent: TAX\s+RATE\s+([0-9,.]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
 
-tables:
-  - start: DESCRIPTION.+Value\s+[\(\)A-Z]+
-    end: Thank you for your business
-    body: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
+lines:
+  start: DESCRIPTION.+Value\s+[\(\)A-Z]+
+  end: Thank you for your business
+  line: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
 
 lines:
-  start: BILL\s+TO.+TERM
-  end: DESCRIPTION
-  first_line: \s+[0-9]+\s+(?P<terms>[\w ]+)
-  line: '^\s*(?P<sellerAddress>.{5,100})$'
+#  start: BILL\s+TO.+TERM
+#  end: DESCRIPTION
+#  first_line: \s+[0-9]+\s+(?P<terms>[\w ]+)
+#  line: '^\s*(?P<sellerAddress>.{5,100})$'
 
 keywords:
   - mktspace@hotmail.com
