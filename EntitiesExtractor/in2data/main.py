@@ -9,7 +9,7 @@ import logging
 
 from .input import pdftotext
 
-from EntitiesExtractor.custom_in2data.extract.loader import read_templates
+from EntitiesExtractor.in2data.extract.loader import read_templates
 from .output import to_json
 
 

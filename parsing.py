@@ -1,6 +1,6 @@
 __author__ = 'bamboo'
-from EntitiesExtractor.custom_in2data import extract_data
-from EntitiesExtractor.custom_in2data.extract.loader import read_templates
+from EntitiesExtractor.in2data import extract_data
+from EntitiesExtractor.in2data.extract.loader import read_templates
 import json
 
 if __name__ == '__main__':
