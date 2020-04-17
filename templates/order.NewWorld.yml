@@ -5,10 +5,10 @@ fields:
   amount: TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
   date: P.O.\s+Date\s+(\w+/\d{2}/\d{4})
   static_invoice_number: ""
-  terms: TERMS\s*:\s+([\S ]+)
+  generalTerms: TERMS\s*:\s+([\S ]+)
   PONo:  Number\s+([^\r\n]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
-  static_bottom_fields: {"sellerName": {"rule":"RIGHT_TOP"},
+  static_rule_fields: {"sellerName": {"rule":"RIGHT_TOP"},
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
                          "buyerName": {"rule":"LEFT_RIGHT", "keyword":"TO:"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},

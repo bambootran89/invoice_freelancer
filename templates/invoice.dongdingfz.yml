@@ -5,10 +5,11 @@ fields:
   amount: TOTAL\s+INVOICE\s+VALUE\(*.*\)*\s+[\$A-Za-z()]*([0-9,.]+)
   invoice_number: Invoice\s+No[.]*:\s+(\w+)
   static_date: ""
-  static_bottom_fields: {"sellerName": {"rule":"LEFT_RIGHT", "keyword":"ATTN"},
+  static_rule_fields: {"sellerName": {"rule":"LEFT_RIGHT", "keyword":"ATTN"},
                          "sellerAddress": {"rule":"LEFT_RIGHT", "keyword":"ADD:"},
                          "buyerName": {"rule":"RIGHT_RIGHT", "keyword":"ATTN"},
                          "buyerAddress": {"rule":"RIGHT_RIGHT", "keyword":"ADD:"}}
+  static_break_line: ["description", "total"]
 lines:
   start: Description\s+of\s+Goods.+Total\s+Value
   end: TOTAL\s+INVOICE\s+VALUE
