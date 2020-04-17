@@ -1,23 +1,17 @@
-issuer: QualityHosting AG
+issuer: GoShare
 fields:
-  amount: Total EUR\s+(\d+,\d+)
-  amount_untaxed: Total EUR\s+(\d+,\d+)
-  date:
-    - \s{2,}(\d+\. .+ \d{4})\s{2,}
-    - Rechnungsdatum\s+(\w+ \d+, \d{4})
-  invoice_number: Rechnungsnr\.\s+(\d{8})
-  vat: DE 232 446 240
-lines:
-  start: 'Contract No. \w+'
-  end: 'Total EUR'
-  first_line: '\s+(?P<pos>\d+)\s+(?P<qty>\d+)\s+(?P<desc>.{,70})\s+(?P<price>\d+,\d+)'
-  line: '^\s+(?P<desc>.+)$'
-  types:
-      qty: float
-      price: float
+  amount: Amount\s+\s+[\$A-Za-z()]*([0-9,.]+)
+  date: Transaction\s+Date\s+(\w+\s+\d+\s+\d{4})
+  static_invoice_number: ""
+  paymentType: Payment\s+Type\s+([^\r\n]+)
+  authorizationCode: Authorization\s+Code\s+(\w+)
+  status: Status\s+([^\r\n]+)
+  sellerAddress: Pickup\s+Address\s+([^\r\n]+)
+  buyerAddress: Drop-off\s+Address\s+([^\r\n]+)
+  buyerName : Customer\s+Information\n+Name\s+([^\r\n]+)
+  sellerName : Name\s+([^\r\n]+)\nVehicle
 keywords:
-  - AMERICAS INC
-  - OLAM
+  - GoShare
 options:
-  currency: EUR
+  currency: USD
   decimal_separator: ","

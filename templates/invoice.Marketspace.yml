@@ -1,38 +1,30 @@
 # -*- coding: utf-8 -*-
-issuer: OLAM AMERICAS INC.
+issuer: Marketspace LLC
 fields:
-  amount: INVOICE\s+AMOUNT\s+:\s+[\$A-Za-z()]*([0-9,.]+)
-  date: INVOICE\s+DATE\s+:\s+(\d{2}.\d{2}.\d{4})
-  invoice_number: INVOICE\s+NUMBER\s+:\s+(\w+)
-  buyerName: SHIP\s+TO\s+PARTY\s+:\s+([^\r\n]{50})
-  static_sellerName: Olam Americas Inc
-  money_unit: CURRENCY\s+:\s+(\w+)
-  supplierName: SHIPPER\s+:\s+([^\r\n]+)
-  supplierAddress: PLACE\s+OF\s+DELIVERY\s+:\s+([^\r\n]+)
-  containerNo: CONTAINER\sNUMBER\s+:\s+([^\r\n]+)
-  terms: INCOTERMS\s+:\s+([^\r\n]+)
-  billOfLandingRef: BL\sNO/DATE\s+:\s+([^\r\n]+)
-  releaseDate: GOODS\s+RELEASED\s+ON\s+:\s+([^\r\n]+)
-  PONo: OAI\s+PO\s+NUMBER\s+:\s+([^\r\n]+)
-  orderNo: OAI\s+ORDER\s+NO\s+:\s+([^\r\n]+)
-  fdaRegistrationNo: FDA\s+REGISTRATION\s+NO\s+:\s+([^\r\n]+)
-  cartonCount: Carton\s+Count\s+:\s+([^\r\n]+)
-  packingType: Packging\s+Type\s+:\s+([^\r\n]+)
-  wareHouseRelease: WAREHOUSE\s+RELEASE\s+:\s+([^\r\n]+)
+  amount: TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
+  static_sellerName: Marketspace LLC
+  cartonCount: Carton\s+Count\s+([^\r\n]+)
+  packingType: Packaging\sType\s+([^\r\n]+)
+  static_invoice_number: "lines"
+  static_date: "2019"
+  taxPercent: TAX\s+RATE\s+([0-9,.]+)
+  taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
+
+tables:
+  - start: DESCRIPTION.+Value\s+[\(\)A-Z]+
+    end: Thank you for your business
+    body: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
+
 lines:
-  start: Item\s+Description\s+Order\s+Qty\s+Shipped\s+Qty\s+UOM\s+Unit\s+Weight\s+Unit\s+Price\([a-zA-Z]+\)\s+PER\s+Value\([a-zA-Z]+\)\s+
-  end: TOTAL[:]+
-  first_line: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
-  line: '^\s+(?P<description>.+)$'
-  types:
-     orderQty: float
-     shipQty: float
-     unitWt: float
-     pricePerUnit: float
-     total: float
+  start: BILL\s+TO.+TERM
+  end: DESCRIPTION
+  first_line: \s+[0-9]+\s+(?P<terms>[\w ]+)
+  line: '^\s*(?P<sellerAddress>.{5,100})$'
+
 keywords:
-  - AMERICAS INC
-  - OLAM
+  - mktspace@hotmail.com
+  - Marketspace LLC
 options:
+  currency: USD
   decimal_separator: "."
 
