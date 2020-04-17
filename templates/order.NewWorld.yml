@@ -8,7 +8,7 @@ fields:
   generalTerms: TERMS\s*:\s+([\S ]+)
   PONo:  Number\s+([^\r\n]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
-  static_rule_fields: {"sellerName": {"rule":"RIGHT_TOP"},
+  static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
                          "buyerName": {"rule":"LEFT_RIGHT", "keyword":"TO:"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},

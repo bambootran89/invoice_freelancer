@@ -10,11 +10,11 @@ fields:
                          "buyerName": {"rule":"RIGHT_RIGHT", "keyword":"ATTN"},
                          "buyerAddress": {"rule":"RIGHT_RIGHT", "keyword":"ADD:"}}
   static_break_line: ["description", "total"]
-lines:
-  start: Description\s+of\s+Goods.+Total\s+Value
-  end: TOTAL\s+INVOICE\s+VALUE
-  first_line: ^\s*(?P<description>[\S ]+)\s+(?P<hs_code>[0-9]+)\s+(?P<shipQty>[0-9]+)\s+(?P<uom>\w+)\s+(?P<color>[a-zA-Z\s\$]*)(?P<total>[\$A-Za-z()\s]*([\d]+))
-  line: (?P<description>[\S ]+)\s+[\S\s]+\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([\d]+))
+#lines:
+#  start: Description\s+of\s+Goods.+Total\s+Value
+#  end: TOTAL\s+INVOICE\s+VALUE
+#  first_line: ^\s*(?P<description>[\S ]+)\s+(?P<hs_code>[0-9]+)\s+(?P<shipQty>[0-9]+)\s+(?P<uom>\w+)\s+(?P<color>[a-zA-Z\s\$]*)(?P<total>[\$A-Za-z()\s]*([\d]+))
+#  line: (?P<description>[\S ]+)\s+[\S\s]+\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([\d]+))
 keywords:
   - dongdingfz.com
 options:

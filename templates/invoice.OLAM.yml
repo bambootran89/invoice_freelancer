@@ -18,11 +18,11 @@ fields:
   cartonCount: Carton\s+Count\s+:\s+([^\r\n]+)
   packingType: Packging\s+Type\s+:\s+([^\r\n]+)
   wareHouseRelease: WAREHOUSE\s+RELEASE\s+:\s+([^\r\n]+)
-  static_rule_fields: {"sellerName": {"rule":"RIGHT_TOP"},
+  static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
-                         "buyerName": {"rule":"BOTTOM", "keyword":"BILL TO PARTY"},
+                         "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL TO PARTY"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
-                         "shipToName": {"rule":"BOTTOM", "keyword":"SHIP TO PARTY"},
+                         "shipToName": {"rule":"RIGHT_BOTTOM", "keyword":"SHIP TO PARTY"},
                          "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
                          "paymentTerms":{"rule":"LEFT_RIGHT", "keyword":"PAYMENT TERM"}
                           }

@@ -29,8 +29,12 @@ def pdftohtml_converter(inputfile):
             height = float(p.get('height'))
             width = float(p.get('width'))
             number = int(p.get('number')) - 1
-            _, _, ptw, pth = pdf.pages[number].MediaBox
-            ptw, pth = float(ptw), float(pth)
+            try:
+                _, _, ptw, pth = pdf.pages[number].MediaBox
+                ptw, pth = float(ptw), float(pth)
+            except:
+                ptw, pth = 650, 850
+
             for f in p.find_all('fontspec'):
                 r = [f.get('color'), f.get('family'), f.get('size')]
                 id = f.get('id')
@@ -97,19 +101,6 @@ def get_textline(a_l, page_size, pass_result={}, offset=0, count=0, drop_thresho
     return pass_result, off, count
 
 
-def area_overlap(textline, box):
-    txmin, tymin, txmax, tymax = textline
-    bxmin, bymin, bxmax, bymax = box
-    dx = min(txmax, bxmax) - max(txmin, bxmin)
-    dy = min(tymax, bymax) - max(tymin, bymin)
-    intersection = 0
-    if (dx >= 0) and (dy >= 0):
-        intersection = dx * dy
-    area_textline = (txmax - txmin) * (tymax - tymin)
-
-    return 1.0 * intersection / (area_textline + 1e-6)
-
-
 def cv2json(inputfile):
     pages, p_size = pdftohtml_converter(inputfile)
 
@@ -151,13 +142,6 @@ def __cmp_func(a, b):
     else:
         return 0
 
-
-def is_in_box(loc, box, offset=0):
-    if (max(0, box[0] - offset) <= loc[0] <= box[-2] + offset) \
-            and (max(0, box[1] - offset) <= loc[1] <= box[-1] + offset):
-        return True
-    else:
-        return False
 
 
 def grouper(iterable, texts, interval=2):

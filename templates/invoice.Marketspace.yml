@@ -3,14 +3,13 @@ issuer: Marketspace LLC
 fields:
   static_type: Invoice
   amount: TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
-  static_sellerName: Marketspace LLC
   cartonCount: Carton\s+Count\s+([^\r\n]+)
   packingType: Packaging\sType\s+([^\r\n]+)
   taxPercent: TAX\s+RATE\s+([0-9,.]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
-  static_rule_fields: {"sellerName": {"rule":"RIGHT_TOP"},
+  static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
-                         "buyerName": {"rule":"BOTTOM", "keyword":"BILL TO"},
+                         "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL TO"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"}}
 
 lines:
