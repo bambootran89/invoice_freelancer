@@ -1,0 +1,27 @@
+# -*- coding: utf-8 -*-
+issuer: New World Company
+fields:
+  amount: TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
+  date: P.O.\s+Date\s+(\w+/\d{2}/\d{4})
+  static_invoice_number: ""
+  terms: TERMS\s*:\s+([\S ]+)
+  PONo:  Number\s+([^\r\n]+)
+  taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
+  static_bottom_fields: {"sellerName": {"rule":"RIGHT_TOP"},
+                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
+                         "buyerName": {"rule":"LEFT_RIGHT", "keyword":"TO:"},
+                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
+                         "shipToName": {"rule":"RIGHT_RIGHT", "keyword":"SHIP TO:"},
+                         "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
+                          }
+lines:
+  start: ITEM\s+QUANTITY\s+PART\s+NUMBER.+
+  end: SUB
+  line: (?P<item>[\d]+)\s+(?P<orderQty>[0-9]+)\s+(?P<partNumber>[a-zA-Z0-9]+)\s+(?P<description>[\S ]+)\s+(?P<date>\d{2}/\d{2}/\d{2})\s+(?P<unitWt>[\$A-Za-z0-9]+)\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<queteNo>[\S ]+)
+keywords:
+  - New World Company
+  - PURCHASE ORDER NUMBER, PART NUMBER AND QUANTITY MUST SHOW ON EACH CARTON
+options:
+  currency : USD
+  decimal_separator: "."
+

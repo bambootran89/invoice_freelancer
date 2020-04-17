@@ -4,15 +4,15 @@ fields:
   amount: TOTAL\s+INVOICE\s+VALUE\(*.*\)*\s+[\$A-Za-z()]*([0-9,.]+)
   invoice_number: Invoice\s+No[.]*:\s+(\w+)
   static_date: ""
+  static_bottom_fields: {"sellerName": {"rule":"LEFT_RIGHT", "keyword":"ATTN"},
+                         "sellerAddress": {"rule":"LEFT_RIGHT", "keyword":"ADD:"},
+                         "buyerName": {"rule":"RIGHT_RIGHT", "keyword":"ATTN"},
+                         "buyerAddress": {"rule":"RIGHT_RIGHT", "keyword":"ADD:"}}
 lines:
   start: Description\s+of\s+Goods.+Total\s+Value
   end: TOTAL\s+INVOICE\s+VALUE
-  first_line: ^\s*(?P<description>[\S ]+)\s+[0-9]+\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9]+[.,]*[0-9]+))
-  line: (?P<description>[\S ]+)\s+[\S\s]+\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9]+[.,]*[0-9]+))
-#tables:
-#  - start: Description\s+of\s+Goods.+Total\s+Value
-#    end: TOTAL\s+INVOICE\s+VALUE
-#    body: ^\s*(?P<description>[\S ]+)\s+[0-9]+\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
+  first_line: ^\s*(?P<description>[\S ]+)\s+(?P<hs_code>[0-9]+)\s+(?P<shipQty>[0-9]+)\s+(?P<uom>\w+)\s+(?P<color>[a-zA-Z\s\$]*)(?P<total>[\$A-Za-z()\s]*([\d]+))
+  line: (?P<description>[\S ]+)\s+[\S\s]+\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([\d]+))
 keywords:
   - dongdingfz.com
 options:

@@ -8,29 +8,18 @@ from os.path import join
 import logging
 
 from .input import pdftotext
-from .input import pdfminer_wrapper
-from .input import tesseract
-from .input import tesseract4
-from .input import gvision
 
-from invoice2data.extract.loader import read_templates
-
-from .output import to_csv
+from EntitiesExtractor.custom_in2data.extract.loader import read_templates
 from .output import to_json
-from .output import to_xml
 
 
 logger = logging.getLogger(__name__)
 
 input_mapping = {
     "pdftotext": pdftotext,
-    "tesseract": tesseract,
-    "tesseract4": tesseract4,
-    "pdfminer": pdfminer_wrapper,
-    "gvision": gvision,
 }
 
-output_mapping = {"csv": to_csv, "json": to_json, "xml": to_xml, "none": None}
+output_mapping = {"json": to_json, "none": None}
 
 
 def extract_data(invoicefile, templates=None, input_module=pdftotext):
@@ -65,22 +54,12 @@ def extract_data(invoicefile, templates=None, input_module=pdftotext):
     read_template : Function where templates are loaded
     InvoiceTemplate : Class representing single template files that live as .yml files on the disk
 
-    Examples
-    --------
-    When using `invoice2data` as an library
-
-    >>> from invoice2data.input import pdftotext
-    >>> extract_data("invoice2data/test/pdfs/oyo.pdf", None, pdftotext)
-    {'issuer': 'OYO', 'amount': 1939.0, 'date': datetime.datetime(2017, 12, 31, 0, 0), 'invoice_number': 'IBZY2087',
-     'currency': 'INR', 'desc': 'Invoice IBZY2087 from OYO'}
-
     """
     if templates is None:
         templates = read_templates()
 
     # print(templates[0])
     extracted_str = input_module.to_text(invoicefile).decode("utf-8")
-
     logger.debug("START pdftotext result ===========================")
     logger.debug(extracted_str)
     logger.debug("END pdftotext result =============================")

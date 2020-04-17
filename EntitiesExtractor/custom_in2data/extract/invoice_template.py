@@ -17,7 +17,7 @@ OPTIONS_DEFAULT = {
     "remove_whitespace": False,
     "remove_accents": False,
     "lowercase": False,
-    "currency": "EUR",
+    "currency": "USD",
     "date_formats": [],
     "languages": [],
     "decimal_separator": ".",

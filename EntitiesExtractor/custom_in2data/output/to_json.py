@@ -27,12 +27,6 @@ def write_to_file(data, path, date_format="%Y-%m-%d"):
     ----
     Do give file name to the function parameter path.
 
-    Examples
-    --------
-        >>> from invoice2data.output import to_json
-        >>> to_json.write_to_file(data, "/exported_json/invoice.json")
-        >>> to_json.write_to_file(data, "invoice.json")
-
     """
     if path.endswith(".json"):
         filename = path

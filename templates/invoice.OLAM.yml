@@ -4,8 +4,6 @@ fields:
   amount: INVOICE\s+AMOUNT\s+:\s+[\$A-Za-z()]*([0-9,.]+)
   date: INVOICE\s+DATE\s+:\s+(\d{2}.\d{2}.\d{4})
   invoice_number: INVOICE\s+NUMBER\s+:\s+(\w+)
-  buyerName: SHIP\s+TO\s+PARTY\s+:\s+([^\r\n]{50})
-  static_sellerName: Olam Americas Inc
   money_unit: CURRENCY\s+:\s+(\w+)
   supplierName: SHIPPER\s+:\s+([^\r\n]+)
   supplierAddress: PLACE\s+OF\s+DELIVERY\s+:\s+([^\r\n]+)
@@ -19,6 +17,13 @@ fields:
   cartonCount: Carton\s+Count\s+:\s+([^\r\n]+)
   packingType: Packging\s+Type\s+:\s+([^\r\n]+)
   wareHouseRelease: WAREHOUSE\s+RELEASE\s+:\s+([^\r\n]+)
+  static_bottom_fields: {"sellerName": {"rule":"RIGHT_TOP"},
+                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
+                         "buyerName": {"rule":"BOTTOM", "keyword":"BILL TO PARTY"},
+                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
+                         "shipToName": {"rule":"BOTTOM", "keyword":"SHIP TO PARTY"},
+                         "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
+                          }
 lines:
   start: Item\s+Description\s+Order\s+Qty\s+Shipped\s+Qty\s+UOM\s+Unit\s+Weight\s+Unit\s+Price\([a-zA-Z]+\)\s+PER\s+Value\([a-zA-Z]+\)\s+
   end: TOTAL[:]+
