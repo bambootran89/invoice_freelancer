@@ -1,5 +1,6 @@
 issuer: GoShare
 fields:
+  static_type: Invoice
   amount: Amount\s+\s+[\$A-Za-z()]*([0-9,.]+)
   date: Transaction\s+Date\s+(\w+\s+\d+\s+\d{4})
   static_invoice_number: ""

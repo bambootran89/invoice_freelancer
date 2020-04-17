@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 issuer: dongdingfz.com
 fields:
+  static_type: Invoice
   amount: TOTAL\s+INVOICE\s+VALUE\(*.*\)*\s+[\$A-Za-z()]*([0-9,.]+)
   invoice_number: Invoice\s+No[.]*:\s+(\w+)
   static_date: ""
@@ -18,4 +19,3 @@ keywords:
 options:
   currency: USD
   decimal_separator: "."
-

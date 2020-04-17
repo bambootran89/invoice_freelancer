@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 issuer: Marketspace LLC
 fields:
+  static_type: Invoice
   amount: TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
   static_sellerName: Marketspace LLC
   cartonCount: Carton\s+Count\s+([^\r\n]+)
