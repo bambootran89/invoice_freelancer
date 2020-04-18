@@ -18,7 +18,7 @@ def pdftohtml_converter(inputfile):
         pdf = None
         print(e)
 
-    subpro = subprocess.Popen(['pdftohtml', '-xml', "-fontfullname", "-i", inputfile],
+    subpro = subprocess.Popen(['pdftohtml', '-xml', "-fontfullname", "-nodrm" ,"-i", inputfile],
                               stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT)
     stdout, stderr = subpro.communicate()
@@ -41,13 +41,17 @@ def pdftohtml_converter(inputfile):
                 map_id_font[id] = r
             r = []
             for line in p.find_all('text'):
+                ori_text = line.text
+                text = str(ori_text).rstrip()
+                w_ratio = 1.0*len(text)/len(ori_text)
+
                 xmin = float(line.get('left')) * ptw / width
                 ymin = float(line.get('top')) * pth / height
                 h = float(line.get('height')) * pth / height
-                w = float(line.get('width')) * ptw / width
+                w = w_ratio* float(line.get('width')) * ptw / width
                 xmax = xmin + w
                 ymax = ymin + h
-                text = line.text
+
                 font = map_id_font[line.get('font')]
                 loc = [xmin, pth - ymax, xmax, pth - ymin]
                 r.append([",".join([str(l) for l in loc]), text] + font[:2])

@@ -24,7 +24,7 @@ fields:
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
                          "shipToName": {"rule":"RIGHT_BOTTOM", "keyword":"SHIP TO PARTY"},
                          "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
-                         "paymentTerms":{"rule":"LEFT_RIGHT", "keyword":"PAYMENT TERM"}
+                         "paymentTerms":{"rule":"LEFT_FLAT-RIGHT", "keyword":"PAYMENT TERM"}
                           }
 lines:
   start: Item\s+Description\s+Order\s+Qty\s+Shipped\s+Qty\s+UOM\s+Unit\s+Weight\s+Unit\s+Price\([a-zA-Z]+\)\s+PER\s+Value\([a-zA-Z]+\)\s+

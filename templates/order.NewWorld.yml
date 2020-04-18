@@ -10,9 +10,9 @@ fields:
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
   static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
-                         "buyerName": {"rule":"LEFT_RIGHT", "keyword":"TO:"},
+                         "buyerName": {"rule":"LEFT_FLAT-RIGHT", "keyword":"TO:"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
-                         "shipToName": {"rule":"RIGHT_RIGHT", "keyword":"SHIP TO:"},
+                         "shipToName": {"rule":"MID_FLAT-RIGHT", "keyword":"SHIP TO:"},
                          "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
                           }
 lines:

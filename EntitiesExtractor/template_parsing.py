@@ -32,12 +32,8 @@ def is_at_position(loc):
         return "LEFT"
     elif loc[3] >= normal_x/2.0:
         return "RIGHT"
-    elif loc[0] > 2 * normal_y / 3.0:
-        return "BOTTOM"
-    elif loc[0] < normal_y/3.0:
-        return "TOP"
     else:
-        return "NONE"
+        return "MID"
 
 
 def area_overlap(textline, box):
@@ -57,7 +53,10 @@ def is_nextto_box(loc, hook_loc,type = "BOTTOM",y_offset=80, x_offset = 80):
     if type == "RIGHT":
         x_offset*=3
         y_offset=y_offset/2.0
-        box = hook_loc[1], hook_loc[0] - y_offset/4, hook_loc[3] + x_offset, hook_loc[2] + y_offset
+        box = hook_loc[1], hook_loc[0] - y_offset, hook_loc[3] + x_offset, hook_loc[2] + y_offset
+    elif type == 'FLAT-RIGHT':
+        x_offset *= 3
+        box = hook_loc[1], hook_loc[0], hook_loc[3] + x_offset, hook_loc[2] + y_offset
     else:
         box = hook_loc[1], hook_loc[0], hook_loc[3] + x_offset, hook_loc[2] + y_offset
 
@@ -75,19 +74,19 @@ def format(sample, folder_templates="templates"):
         _, raw_loc = cv2json(sample)
         del raw_loc['name']
 
-
-
         raw_loc = [[raw_loc[key]['value'], raw_loc[key]['location']] for key in raw_loc]
 
         raw_loc = sorted(raw_loc, key=lambda k: cmp_to_key(__cmp_func)(k[1]))
         raw_loc_RIGHT = [[value, loc] for value, loc in raw_loc if "RIGHT" in is_at_position(loc)]
         raw_loc_LEFT = [[value, loc] for value, loc in raw_loc if "LEFT" in is_at_position(loc)]
         raw_loc_TOP_LEFT = [[value, loc] for value, loc in raw_loc if "TOP_LEFT" in is_at_position(loc)]
+        raw_loc_MID = [[value, loc] for value, loc in raw_loc if "MID" in is_at_position(loc)]
 
         p_loc = {
             "RIGHT": raw_loc_RIGHT,
             "LEFT": raw_loc_LEFT,
-            "TOP_LEFT": raw_loc_TOP_LEFT
+            "TOP_LEFT": raw_loc_TOP_LEFT,
+            "MID": raw_loc_MID
         }
 
         if "rule_fields" in ic2d:
@@ -111,17 +110,25 @@ def format(sample, folder_templates="templates"):
                                 hook_box = t
                                 break
 
-                        buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
-                                          if is_nextto_box(loc, hook_box[1], type=p2)][1:]
-                        if len(buff[key_ic2d]) > 0:
-                            if "name" in key_ic2d.lower():
+                        if "name" in key_ic2d.lower():
+
+                            buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
+                                          if is_nextto_box(loc, hook_box[1], type=p2, y_offset=60)]
+                            buff[key_ic2d] = buff[key_ic2d][1:]
+                            if len(buff[key_ic2d]) > 0:
                                 ic2d[key_ic2d] = buff[key_ic2d][0][0]
                                 hook_box = buff[key_ic2d][0]
+                        else:
+                            if "address" in key_ic2d.lower():
+                                buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
+                                                  if is_nextto_box(loc, hook_box[1], type=p2, y_offset=90)][1:]
+                                if len(buff[key_ic2d]) > 0:
+                                    ic2d[key_ic2d] = re.sub(hook_box[0],"","\n".join([value for value, loc in buff[key_ic2d]][:4]))
                             else:
-                                if "address" in key_ic2d:
-                                    ic2d[key_ic2d] = "\n".join([value for value, loc in buff[key_ic2d]][:4])
-                                else:
-                                    ic2d[key_ic2d] = "\n".join([value for value, loc in buff[key_ic2d]][:2])
+                                buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
+                                                  if is_nextto_box(loc, hook_box[1], type=p2, y_offset=90)][1:]
+                                if len(buff[key_ic2d]) > 0:
+                                    ic2d[key_ic2d] = re.sub(hook_box[0],"","\n".join([value for value, loc in buff[key_ic2d]][:2]))
 
                         buff[key_ic2d] = hook_box
 
