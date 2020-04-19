@@ -1,5 +1,5 @@
 __author__ = 'bamboo'
-from EntitiesExtractor.template_parsing import format
+from InvoiceExtractor.template_parsing import format
 import json
 
 if __name__ == '__main__':

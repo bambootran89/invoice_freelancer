@@ -4,7 +4,7 @@ from distutils.core import setup
 
 from Cython.Build import cythonize
 
-path_project = "/home/cuongth/money/export_cv/EntitiesExtractor"
+path_project = "./InvoiceExtractor"
 
 
 def getListOfFiles(dirName):
