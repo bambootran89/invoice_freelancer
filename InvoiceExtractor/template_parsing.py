@@ -2,9 +2,9 @@ __author__ = 'bamboo'
 
 import re
 from functools import cmp_to_key
-from EntitiesExtractor.in2data import extract_data
-from EntitiesExtractor.in2data.extract.loader import read_templates
-from EntitiesExtractor.to_text import cv2json, __cmp_func
+from InvoiceExtractor.in2data import extract_data
+from InvoiceExtractor.in2data.extract.loader import read_templates
+from InvoiceExtractor.to_text import cv2json, __cmp_func
 
 
 def filter_date(obj, threshold=4):

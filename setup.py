@@ -1,7 +1,7 @@
 import setuptools
 
 setuptools.setup(
-    name="EntitiesExtractor",
+    name="InvoiceExtractor",
     version="0.1.0",
     author="bambootran89",
     author_email="bambootran89@gmail.com",
