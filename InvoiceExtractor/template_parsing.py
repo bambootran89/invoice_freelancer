@@ -5,13 +5,20 @@ from functools import cmp_to_key
 from InvoiceExtractor.in2data import extract_data
 from InvoiceExtractor.in2data.extract.loader import read_templates
 from InvoiceExtractor.to_text import cv2json, __cmp_func
+from datetime import datetime
 
 
 def filter_date(obj, threshold=4):
     if isinstance(obj, str):
         if len(re.sub(r"\s{%s}" % threshold, " ", obj)) != len(obj):
             return ""
-        return obj.strip()
+        v = re.sub("Un ited","United", re.sub("\n"," ",obj.strip())).strip()
+        if v == "-":
+            return ""
+        else:
+            return v
+    elif isinstance(obj, datetime):
+        return obj.strftime("%m/%d/%Y")
     else:
         return obj
 
@@ -96,7 +103,7 @@ def format(sample, folder_templates="templates"):
             for key_ic2d in rules:
                 if "father" not in rules[key_ic2d]:
                     if "keyword" not in rules[key_ic2d]:
-                        buff[key_ic2d] =  p_loc.get(rules[key_ic2d]['rule'],[])
+                        buff[key_ic2d] = p_loc.get(rules[key_ic2d]['rule'],[])
                         if len(buff[key_ic2d])>0:
                             ic2d[key_ic2d] = buff[key_ic2d][0][0]
                             hook_box = buff[key_ic2d][0]
@@ -116,19 +123,20 @@ def format(sample, folder_templates="templates"):
                                           if is_nextto_box(loc, hook_box[1], type=p2, y_offset=60)]
                             buff[key_ic2d] = buff[key_ic2d][1:]
                             if len(buff[key_ic2d]) > 0:
-                                ic2d[key_ic2d] = buff[key_ic2d][0][0]
+                                num = rules[key_ic2d].get('num', 1)
+                                ic2d[key_ic2d] = " ".join([item[0] for item in buff[key_ic2d]][:num])
                                 hook_box = buff[key_ic2d][0]
                         else:
                             if "address" in key_ic2d.lower():
                                 buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
                                                   if is_nextto_box(loc, hook_box[1], type=p2, y_offset=90)][1:]
                                 if len(buff[key_ic2d]) > 0:
-                                    ic2d[key_ic2d] = re.sub(hook_box[0],"","\n".join([value for value, loc in buff[key_ic2d]][:4]))
+                                    ic2d[key_ic2d] = re.sub(hook_box[0],""," ".join([value for value, loc in buff[key_ic2d]][:4]))
                             else:
                                 buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
                                                   if is_nextto_box(loc, hook_box[1], type=p2, y_offset=90)][1:]
                                 if len(buff[key_ic2d]) > 0:
-                                    ic2d[key_ic2d] = re.sub(hook_box[0],"","\n".join([value for value, loc in buff[key_ic2d]][:2]))
+                                    ic2d[key_ic2d] = re.sub(hook_box[0],""," ".join([value for value, loc in buff[key_ic2d]][:2]))
 
                         buff[key_ic2d] = hook_box
 
@@ -177,7 +185,7 @@ def format(sample, folder_templates="templates"):
     if len(GoodsSourceInfo) > 0:
         output['GoodsSourceInfo'] = GoodsSourceInfo
 
-    key_TransactionInfo = ['number', 'amount', 'date', 'paymentTerms', 'generalTerms', 'currency']
+    key_TransactionInfo = ['typeRefNo', 'amount', 'date', 'paymentTerms', 'generalTerms', 'currency']
     TransactionInfo = {}
     for key in key_TransactionInfo:
         ic_key = key
@@ -187,7 +195,7 @@ def format(sample, folder_templates="templates"):
             TransactionInfo[key] = filter_date(ic2d.get(ic_key))
 
     if len(TransactionInfo) > 0:
-        output['TransactionInfo'] = TransactionInfo
+        output['transactionInfo'] = TransactionInfo
 
     key_itemSummary = ['totalAmount', 'taxPercent', 'taxAmount', 'shippingCharges',
                        'handlingCharges']
@@ -197,19 +205,27 @@ def format(sample, folder_templates="templates"):
         if ic_key == 'totalAmount':
             ic_key = "amount"
         if ic_key in ic2d:
-            itemSummary[key] = filter_date(ic2d.get(ic_key))
+            value = filter_date(ic2d.get(ic_key))
+            try:
+                itemSummary[key] = float(value)
+            except:
+                itemSummary[key] = value
 
     if len(itemSummary) > 0:
         output['itemSummary'] = itemSummary
 
-    key_paymentSummary = ['paymentType', 'Amout', 'reference', 'authorizationCode', 'status']
+    key_paymentSummary = ['paymentType', 'netAmount', 'reference', 'authorizationCode', 'status']
     paymentSummary = {}
     for key in key_paymentSummary:
         ic_key = key
-        if ic_key == 'Amout':
+        if ic_key == 'netAmount':
             ic_key = "amount"
         if ic_key in ic2d:
-            paymentSummary[key] = filter_date(ic2d.get(ic_key))
+            value = filter_date(ic2d.get(ic_key))
+            try:
+                paymentSummary[key] = float(value)
+            except:
+                paymentSummary[key] = value
 
     if len(paymentSummary) > 0:
         output['paymentSummary'] = paymentSummary

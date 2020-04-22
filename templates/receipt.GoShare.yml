@@ -15,4 +15,4 @@ keywords:
   - GoShare
 options:
   currency: USD
-  decimal_separator: ","
+  decimal_separator: "."

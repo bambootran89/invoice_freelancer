@@ -2,16 +2,16 @@
 issuer: New World Company
 fields:
   static_type: Purchase Order
-  amount: TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
+  amount: \s+TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
   date: P.O.\s+Date\s+(\w+/\d{2}/\d{4})
   static_invoice_number: ""
   generalTerms: TERMS\s*:\s+([\S ]+)
-  PONo:  Number\s+([^\r\n]+)
+  typeRefNo:  Number\s+([^\r\n]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
-  static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
-                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
-                         "buyerName": {"rule":"LEFT_FLAT-RIGHT", "keyword":"TO:"},
+  static_rule_fields: {"buyerName": {"rule":"TOP_LEFT"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
+                         "sellerName": {"rule":"LEFT_FLAT-RIGHT", "keyword":"TO:"},
+                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
                          "shipToName": {"rule":"MID_FLAT-RIGHT", "keyword":"SHIP TO:"},
                          "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
                           }

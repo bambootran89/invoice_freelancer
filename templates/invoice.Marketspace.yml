@@ -23,7 +23,7 @@ tables:
     body: \s*(?P<invoice_number>[A-Z0-9]+)\s+(?P<date>\d{1,2}\/\d{1,2}\/\d{1,4})
   - start: BILL\s+TO.+TERM
     end: DESCRIPTION
-    body: \s*(?P<buyerName>.+)\s+[0-9]+\s+(?P<terms>[\w ]+)
+    body: \s*(?P<buyerName>.+)\s+[0-9]+\s+(?P<paymentTerms>[\w ]+)
 
 keywords:
   - mktspace@hotmail.com
