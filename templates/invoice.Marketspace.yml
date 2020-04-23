@@ -11,6 +11,7 @@ fields:
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
                          "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL TO"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM"}}
+  netAmount: \s+SUBTOTAL\s+[\$A-Za-z()]*([0-9,.]+)
 
 lines:
   start: DESCRIPTION.+Value\s+[\(\)A-Z]+
