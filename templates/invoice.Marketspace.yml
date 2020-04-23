@@ -8,9 +8,9 @@ fields:
   taxPercent: TAX\s+RATE\s+([0-9,.]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
   static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
-                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
+                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM", "num":2},
                          "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL TO"},
-                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM"}}
+                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM", "num":2}}
   netAmount: \s+SUBTOTAL\s+[\$A-Za-z()]*([0-9,.]+)
 
 lines:
