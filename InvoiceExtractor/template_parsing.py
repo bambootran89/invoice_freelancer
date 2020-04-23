@@ -237,14 +237,23 @@ def format(sample, folder_templates="templates"):
     paymentSummary = {}
     for key in key_paymentSummary:
         ic_key = key
-        if ic_key == 'netAmount':
-            ic_key = "amount"
+        # if ic_key == 'netAmount':
+        #     ic_key = "amount"
         if ic_key in ic2d:
             value = filter_date(ic2d.get(ic_key))
             try:
+                if "netAmount" == ic_key:
+                    value = re.sub(",","",value)
                 paymentSummary[key] = float(value)
             except:
                 paymentSummary[key] = value
+
+    if "netAmount" not in  paymentSummary:
+        value =filter_date(ic2d.get("amount"))
+        try:
+            paymentSummary["netAmount"] = float(value)
+        except:
+            paymentSummary["netAmount"] = value
 
     if len(paymentSummary) > 0:
         output['paymentSummary'] = paymentSummary

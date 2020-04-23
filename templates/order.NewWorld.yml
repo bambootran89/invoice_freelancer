@@ -20,6 +20,7 @@ fields:
   fas: \s*FAS:\s+([\S\s]+)
   cfr: \s*CFR:\s+([\S\s]+)
   cif: \s*CIF:\s+([\S\s]+)
+  netAmount: \s+SUB\STOTAL\s+[\$A-Za-z()]*([0-9,.]+)
 lines:
   start: ITEM\s+QUANTITY\s+PART\s+NUMBER.+
   end: SUB
