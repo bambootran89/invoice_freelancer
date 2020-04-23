@@ -6,9 +6,13 @@ fields:
   invoice_number: Invoice\s+No[.]*:\s+(\w+)
   static_date: ""
   static_rule_fields: {"sellerName": {"rule":"LEFT_RIGHT", "keyword":"COMPANY", "num":2},
-                         "sellerAddress": {"rule":"LEFT_RIGHT", "keyword":"ADD:"},
-                         "buyerName": {"rule":"RIGHT_RIGHT", "keyword":"ATTN"},
-                         "buyerAddress": {"rule":"RIGHT_RIGHT", "keyword":"ADD:"}}
+                       "sellerTel": {"rule":"LEFT_FLAT-RIGHT", "keyword":"TEL", "num":1},
+                         "buyerTel": {"rule":"RIGHT_FLAT-RIGHT", "keyword":"TEL", "num":1},
+                          "sellerPostalCode": {"rule":"LEFT_FLAT-RIGHT", "keyword":"POSTAL CODE", "num":1},
+                          "buyerPostalCode": {"rule":"RIGHT_FLAT-RIGHT", "keyword":"POSTAL CODE", "num":1},
+                        "sellerAddress": {"rule":"LEFT_RIGHT", "keyword":"ADD:"},
+                       "buyerName": {"rule":"RIGHT_RIGHT", "keyword":"ATTN"},
+                       "buyerAddress": {"rule":"RIGHT_RIGHT", "keyword":"ADD:"}}
   static_break_line: ["description", "total"]
 lines:
   start: Description\s+of\s+Goods.+Total\s+Value

@@ -9,12 +9,17 @@ fields:
   typeRefNo:  Number\s+([^\r\n]+)
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
   static_rule_fields: {"buyerName": {"rule":"TOP_LEFT"},
-                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
+                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM", "num":2},
                          "sellerName": {"rule":"LEFT_FLAT-RIGHT", "keyword":"TO:"},
-                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
+                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM", "num":2},
                          "shipToName": {"rule":"MID_FLAT-RIGHT", "keyword":"SHIP TO:"},
-                         "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
+                         "shipToAddress": {"father": "shipToName","rule":"BOTTOM", "num":2},
                           }
+  sellerFax: \s*via\s*FAX\s+([\d\S]+)
+  fob: \s*FOB:\s+([\S\s]+)
+  fas: \s*FAS:\s+([\S\s]+)
+  cfr: \s*CFR:\s+([\S\s]+)
+  cif: \s*CIF:\s+([\S\s]+)
 lines:
   start: ITEM\s+QUANTITY\s+PART\s+NUMBER.+
   end: SUB

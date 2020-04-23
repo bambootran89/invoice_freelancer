@@ -1,21 +1,25 @@
 __author__ = 'bamboo'
 
 import re
+from datetime import datetime
 from functools import cmp_to_key
+
 from InvoiceExtractor.in2data import extract_data
 from InvoiceExtractor.in2data.extract.loader import read_templates
 from InvoiceExtractor.to_text import cv2json, __cmp_func
-from datetime import datetime
 
 
 def filter_date(obj, threshold=4):
     if isinstance(obj, str):
         if len(re.sub(r"\s{%s}" % threshold, " ", obj)) != len(obj):
             return ""
-        v = re.sub("Un ited","United", re.sub("\n"," ",obj.strip())).strip()
-        if v == "-":
+
+        v = re.sub("Un ited", "United", re.sub("\n", " ", obj.strip())).strip()
+        if len(v) ==0 or v == "-":
             return ""
         else:
+            if v[len(v)-1] == ")":
+                return v[:len(v)-1]
             return v
     elif isinstance(obj, datetime):
         return obj.strftime("%m/%d/%Y")
@@ -24,20 +28,20 @@ def filter_date(obj, threshold=4):
 
 
 def is_at_position(loc):
-    #y1, x1, y2, x2
+    # y1, x1, y2, x2
     normal_x = 650
     normal_y = 850
-    if loc[1] <= normal_x/3.0 and loc[0] < normal_y/3.0:
+    if loc[1] <= normal_x / 3.0 and loc[0] < normal_y / 3.0:
         return "TOP_LEFT"
-    elif loc[3] >= normal_x/2.0 and loc[0] < normal_y/3.0:
+    elif loc[3] >= normal_x / 2.0 and loc[0] < normal_y / 3.0:
         return "TOP_RIGHT"
-    elif loc[3] >= normal_x/2.0 and loc[0] > 2 * normal_y/3.0:
+    elif loc[3] >= normal_x / 2.0 and loc[0] > 2 * normal_y / 3.0:
         return "BOTTOM_RIGHT"
-    elif loc[1] <= normal_x/3.0 and loc[0] > 2 * normal_y / 3.0:
+    elif loc[1] <= normal_x / 3.0 and loc[0] > 2 * normal_y / 3.0:
         return "BOTTOM_LEFT"
-    elif loc[1] <= normal_x/3.0:
+    elif loc[1] <= normal_x / 3.0:
         return "LEFT"
-    elif loc[3] >= normal_x/2.0:
+    elif loc[3] >= normal_x / 2.0:
         return "RIGHT"
     else:
         return "MID"
@@ -56,10 +60,10 @@ def area_overlap(textline, box):
     return 1.0 * intersection / (area_textline + 1e-6)
 
 
-def is_nextto_box(loc, hook_loc,type = "BOTTOM",y_offset=80, x_offset = 80):
+def is_nextto_box(loc, hook_loc, type="BOTTOM", y_offset=80, x_offset=80):
     if type == "RIGHT":
-        x_offset*=3
-        y_offset=y_offset/2.0
+        x_offset *= 3
+        y_offset = y_offset / 2.0
         box = hook_loc[1], hook_loc[0] - y_offset, hook_loc[3] + x_offset, hook_loc[2] + y_offset
     elif type == 'FLAT-RIGHT':
         x_offset *= 3
@@ -86,7 +90,8 @@ def format(sample, folder_templates="templates"):
         raw_loc = sorted(raw_loc, key=lambda k: cmp_to_key(__cmp_func)(k[1]))
         raw_loc_RIGHT = [[value, loc] for value, loc in raw_loc if "RIGHT" in is_at_position(loc)]
         raw_loc_LEFT = [[value, loc] for value, loc in raw_loc if "LEFT" in is_at_position(loc)]
-        raw_loc_TOP_LEFT = [[value, loc] for value, loc in raw_loc if "TOP_LEFT" in is_at_position(loc)]
+        raw_loc_TOP_LEFT = [[value, loc] for value, loc in raw_loc if
+                            "TOP_LEFT" in is_at_position(loc)]
         raw_loc_MID = [[value, loc] for value, loc in raw_loc if "MID" in is_at_position(loc)]
 
         p_loc = {
@@ -103,8 +108,8 @@ def format(sample, folder_templates="templates"):
             for key_ic2d in rules:
                 if "father" not in rules[key_ic2d]:
                     if "keyword" not in rules[key_ic2d]:
-                        buff[key_ic2d] = p_loc.get(rules[key_ic2d]['rule'],[])
-                        if len(buff[key_ic2d])>0:
+                        buff[key_ic2d] = p_loc.get(rules[key_ic2d]['rule'], [])
+                        if len(buff[key_ic2d]) > 0:
                             ic2d[key_ic2d] = buff[key_ic2d][0][0]
                             hook_box = buff[key_ic2d][0]
                             buff[key_ic2d] = hook_box
@@ -120,42 +125,51 @@ def format(sample, folder_templates="templates"):
                         if "name" in key_ic2d.lower():
 
                             buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
-                                          if is_nextto_box(loc, hook_box[1], type=p2, y_offset=60)]
+                                              if
+                                              is_nextto_box(loc, hook_box[1], type=p2, y_offset=60)]
                             buff[key_ic2d] = buff[key_ic2d][1:]
                             if len(buff[key_ic2d]) > 0:
                                 num = rules[key_ic2d].get('num', 1)
-                                ic2d[key_ic2d] = " ".join([item[0] for item in buff[key_ic2d]][:num])
+                                ic2d[key_ic2d] = " ".join(
+                                    [item[0] for item in buff[key_ic2d]][:num])
                                 hook_box = buff[key_ic2d][0]
                         else:
                             if "address" in key_ic2d.lower():
                                 buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
-                                                  if is_nextto_box(loc, hook_box[1], type=p2, y_offset=90)][1:]
+                                                  if is_nextto_box(loc, hook_box[1], type=p2,
+                                                                   y_offset=90)][1:]
                                 if len(buff[key_ic2d]) > 0:
-                                    ic2d[key_ic2d] = re.sub(hook_box[0],""," ".join([value for value, loc in buff[key_ic2d]][:4]))
+                                    ic2d[key_ic2d] = re.sub(hook_box[0], "", " ".join(
+                                        [value for value, loc in buff[key_ic2d]][:4]))
                             else:
+                                num = rules[key_ic2d].get('num', 2)
                                 buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
-                                                  if is_nextto_box(loc, hook_box[1], type=p2, y_offset=90)][1:]
+                                                  if is_nextto_box(loc, hook_box[1], type=p2,
+                                                                   y_offset=90)][1:]
                                 if len(buff[key_ic2d]) > 0:
-                                    ic2d[key_ic2d] = re.sub(hook_box[0],""," ".join([value for value, loc in buff[key_ic2d]][:2]))
+                                    ic2d[key_ic2d] = re.sub(hook_box[0], "", " ".join(
+                                        [value for value, loc in buff[key_ic2d]][:num]))
 
                         buff[key_ic2d] = hook_box
 
                 else:
                     queue.append(key_ic2d)
             for key_ic2d in queue:
+                num = rules[key_ic2d].get('num', 4) + 1
                 hook_box = buff[rules[key_ic2d]['father']]
                 value_loc = [[value, loc] for value, loc in raw_loc
-                                  if is_nextto_box(loc, hook_box[1], type=rules[key_ic2d]['rule'])][1:]
-                if len(value_loc)>0:
+                             if is_nextto_box(loc, hook_box[1], type=rules[key_ic2d]['rule'])][
+                            1:num]
+                if len(value_loc) > 0:
                     ic2d[key_ic2d] = "\n".join([value for value, loc in value_loc])
     except:
         raise Exception()
 
-
     output = {}
     output['type'] = ic2d.get('type', "Invoice")
 
-    key_accountInfo = ['buyerName', 'sellerName', 'sellerAddress', 'buyerAddress']
+    key_accountInfo = ['buyerName', 'sellerName', 'sellerAddress', 'buyerAddress', 'sellerTel',
+                       'buyerTel', 'sellerPostalCode', 'buyerPostalCode', 'sellerFax']
     accountInfo = {}
     for key in key_accountInfo:
         if key in ic2d:
@@ -164,12 +178,16 @@ def format(sample, folder_templates="templates"):
         output['accountInfo'] = accountInfo
 
     key_shipInfo = ['placeOfDelivery', 'shipToName', 'shipToAddress', 'wareHouseRelease',
-                    'cartonCount',
+                    'cartonCount', "shipmentType"
                     'packingType']
+    bool_check = ['fob','fas','cif','cfr']
     shipInfo = {}
     for key in key_shipInfo:
         if key in ic2d:
             shipInfo[key] = filter_date(ic2d.get(key))
+    for b in bool_check:
+        if b in ic2d:
+            shipInfo['shipmentType'] = str(b).upper()
 
     if len(shipInfo) > 0:
         output['shipInfo'] = shipInfo
@@ -185,7 +203,8 @@ def format(sample, folder_templates="templates"):
     if len(GoodsSourceInfo) > 0:
         output['GoodsSourceInfo'] = GoodsSourceInfo
 
-    key_TransactionInfo = ['typeRefNo', 'amount', 'date', 'paymentTerms', 'generalTerms', 'currency']
+    key_TransactionInfo = ['typeRefNo', 'amount', 'date', 'paymentTerms', 'generalTerms',
+                           'currency']
     TransactionInfo = {}
     for key in key_TransactionInfo:
         ic_key = key
