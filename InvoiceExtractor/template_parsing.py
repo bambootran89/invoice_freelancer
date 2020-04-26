@@ -164,12 +164,13 @@ def format(sample, folder_templates="templates"):
                     ic2d[key_ic2d] = "\n".join([value for value, loc in value_loc])
     except:
         raise Exception()
+    # print(ic2d)
 
     output = {}
     output['type'] = ic2d.get('type', "Invoice")
 
     key_accountInfo = ['buyerName', 'sellerName', 'sellerAddress', 'buyerAddress', 'sellerTel',
-                       'buyerTel', 'sellerPostalCode', 'buyerPostalCode', 'sellerFax']
+                       'buyerTel', 'sellerPostalCode', 'buyerPostalCode', 'sellerFax', 'sellerContact', 'buyerContact']
     accountInfo = {}
     for key in key_accountInfo:
         if key in ic2d:
@@ -178,8 +179,7 @@ def format(sample, folder_templates="templates"):
         output['accountInfo'] = accountInfo
 
     key_shipInfo = ['placeOfDelivery', 'shipToName', 'shipToAddress', 'wareHouseRelease',
-                    'cartonCount', "shipmentType"
-                    'packingType']
+                    'cartonCount', "shipmentType",'packingType']
     bool_check = ['fob','fas','cif','cfr']
     shipInfo = {}
     for key in key_shipInfo:
@@ -208,7 +208,7 @@ def format(sample, folder_templates="templates"):
     TransactionInfo = {}
     for key in key_TransactionInfo:
         ic_key = key
-        if ic_key == 'number':
+        if ic_key == 'typeRefNo':
             ic_key = "invoice_number"
         if ic_key in ic2d:
             TransactionInfo[key] = filter_date(ic2d.get(ic_key))

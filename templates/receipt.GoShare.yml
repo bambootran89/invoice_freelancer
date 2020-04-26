@@ -10,7 +10,8 @@ fields:
   sellerAddress: Pickup\s+Address\s+([^\r\n]+)
   buyerAddress: Drop-off\s+Address\s+([^\r\n]+)
   buyerName : Customer\s+Information\n+Name\s+([^\r\n]+)
-  sellerName : Name\s+([^\r\n]+)\nVehicle
+  sellerContact : Name\s+([^\r\n]+)\nVehicle
+  sellerName : Transaction Information\n+Merchant\s+([^\r\n]+)
 keywords:
   - GoShare
 options:
