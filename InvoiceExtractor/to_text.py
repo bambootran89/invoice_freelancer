@@ -24,7 +24,7 @@ def pdftohtml_converter(inputfile):
     stdout, stderr = subpro.communicate()
     map_id_font = {}
     with open(inputfile.replace(".pdf", '.xml'), "r", encoding="utf-8") as f:
-        soup = BeautifulSoup(f.read())
+        soup = BeautifulSoup(f.read(), "html.parser")
         for p in soup.find_all('page'):
             height = float(p.get('height'))
             width = float(p.get('width'))
