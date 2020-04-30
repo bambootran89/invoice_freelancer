@@ -17,8 +17,8 @@ def filter_date(obj, threshold=4):
         if len(v) ==0 or v == "-":
             return " "
         else:
-            if v[len(v)-1] == ")":
-                return v[:len(v)-1]
+            if v[len(v) - 1] == ")":
+                return v[:len(v) - 1]
             return v
     elif isinstance(obj, datetime):
         return obj.strftime("%m/%d/%Y")
@@ -169,7 +169,8 @@ def format(sample, folder_templates="templates"):
     output['type'] = ic2d.get('type', "Invoice")
 
     key_accountInfo = ['buyerName', 'sellerName', 'sellerAddress', 'buyerAddress', 'sellerTel',
-                       'buyerTel', 'sellerPostalCode', 'buyerPostalCode', 'sellerFax', 'sellerContact', 'buyerContact']
+                       'buyerTel', 'sellerPostalCode', 'buyerPostalCode', 'sellerFax',
+                       'sellerContact', 'buyerContact']
     accountInfo = {}
     for key in key_accountInfo:
         if key in ic2d:
@@ -178,8 +179,8 @@ def format(sample, folder_templates="templates"):
         output['accountInfo'] = accountInfo
 
     key_shipInfo = ['placeOfDelivery', 'shipToName', 'shipToAddress', 'wareHouseRelease',
-                    'cartonCount', "shipmentType",'packingType']
-    bool_check = ['fob','fas','cif','cfr']
+                    'cartonCount', "shipmentType", 'packingType']
+    bool_check = ['fob', 'fas', 'cif', 'cfr']
     shipInfo = {}
     for key in key_shipInfo:
         if key in ic2d:
@@ -210,7 +211,8 @@ def format(sample, folder_templates="templates"):
         if ic_key == 'typeRefNo':
             ic_key = "invoice_number"
         if ic_key in ic2d:
-            TransactionInfo[key] = filter_date(ic2d.get(ic_key))
+            value = ic2d.get(ic_key)
+            TransactionInfo[key] = filter_date(value)
 
     if len(TransactionInfo) > 0:
         output['transactionInfo'] = TransactionInfo
@@ -242,13 +244,13 @@ def format(sample, folder_templates="templates"):
             value = filter_date(ic2d.get(ic_key))
             try:
                 if "netAmount" == ic_key:
-                    value = re.sub(",","",value)
+                    value = re.sub(",", "", value)
                 paymentSummary[key] = float(value)
             except:
                 paymentSummary[key] = value
 
-    if "netAmount" not in  paymentSummary:
-        value =filter_date(ic2d.get("amount"))
+    if "netAmount" not in paymentSummary:
+        value = filter_date(ic2d.get("amount"))
         try:
             paymentSummary["netAmount"] = float(value)
         except:
@@ -285,5 +287,9 @@ def format(sample, folder_templates="templates"):
 
         else:
             output['items'] = lines
+
+    if output['transactionInfo']['typeRefNo'] == "":
+        if len(str(output).strip("quote"))>1:
+            raise Exception("quote: double quote with missing closing one")
 
     return output
