@@ -12,10 +12,10 @@ from InvoiceExtractor.to_text import cv2json, __cmp_func
 def filter_date(obj, threshold=4):
     if isinstance(obj, str):
         if len(re.sub(r"\s{%s}" % threshold, " ", obj)) != len(obj):
-            return " "
+            return "na"
         v = re.sub("Un ited", "United", re.sub("\n", " ", obj.strip())).strip()
         if len(v) ==0 or v == "-":
-            return " "
+            return "na"
         else:
             if v[len(v) - 1] == ")":
                 return v[:len(v) - 1]
@@ -288,7 +288,7 @@ def format(sample, folder_templates="templates"):
         else:
             output['items'] = lines
 
-    if output['transactionInfo']['typeRefNo'] == "":
+    if output['transactionInfo']['typeRefNo'] == "na":
         if len(str(output).strip("quote"))>1:
             raise Exception("quote: double quote with missing closing one")
 
