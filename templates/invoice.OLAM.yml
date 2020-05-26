@@ -7,29 +7,29 @@ fields:
   invoice_number: INVOICE\s+NUMBER\s+:\s+(\w+)
   money_unit: CURRENCY\s+:\s+(\w+)
   supplierName: SHIPPER\s+:\s+([^\r\n]+)
-  supplierAddress: PLACE\s+OF\s+DELIVERY\s+:\s+([^\r\n]+)
+  supplierAddress: PLACE\s+OF\s+DELIVERY\s+:*\s*([^\r\n]+)
   containerNo: CONTAINER\sNUMBER\s+:\s+([^\r\n]+)
   terms: INCOTERMS\s+:\s+([^\r\n]+)
   billOfLandingRef: BL\sNO/DATE\s+:\s+([^\r\n]+)
   releaseDate: GOODS\s+RELEASED\s+ON\s+:\s+([^\r\n]+)
   PONo: OAI\s+PO\s+NUMBER\s+:\s+([^\r\n]+)
   orderNo: OAI\s+ORDER\s+NO\s+:\s+([^\r\n]+)
-  fdaRegistrationNo: FDA\s+REGISTRATION\s+NO\s+:\s+([^\r\n]+)
+  fdaRegistrationNo: FDA\s+REGISTRATION\s+NO\s+:*\s+([^\r\n]+)
   cartonCount: Carton\s+Count\s+:\s+([^\r\n]+)
   packingType: Packging\s+Type\s+:\s+([^\r\n]+)
-  wareHouseRelease: WAREHOUSE\s+RELEASE\s+:\s+([^\r\n]+)
+  wareHouseRelease: WAREHOUSE\s+RELEASE\s+_*:\s+([^\r\n]+)
   static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
-                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM"},
+                         "sellerAddress": {"father": "sellerName","rule":"BOTTOM", num: 3},
                          "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL TO PARTY"},
-                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM"},
+                         "buyerAddress": {"father": "buyerName","rule":"BOTTOM",num: 3},
                          "shipToName": {"rule":"RIGHT_BOTTOM", "keyword":"SHIP TO PARTY"},
-                         "shipToAddress": {"father": "shipToName","rule":"BOTTOM"},
+                         "shipToAddress": {"father": "shipToName","rule":"BOTTOM", num: 3},
                          "paymentTerms":{"rule":"LEFT_FLAT-RIGHT", "keyword":"PAYMENT TERM"}
                           }
 lines:
-  start: Item\s+Description\s+Order\s+Qty\s+Shipped\s+Qty\s+UOM\s+Unit\s+Weight\s+Unit\s+Price\([a-zA-Z]+\)\s+PER\s+Value\([a-zA-Z]+\)\s+
+  start: Item\s+Description\s+Order\s+Qty\s+Shipped\s+Qty\s+UOM\s+Unit\s+Weight.+
   end: TOTAL[:]+
-  first_line: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
+  first_line: (?P<description>[\S ]+)\s+(?P<orderQty>[\$A-Za-z()\s]*([0-9,.]+))\s+(?P<shipQty>[\$A-Za-z()\s]*([0-9,.]+))[\]]*\s+(?P<uom>\w+)\s+(?P<unitWt>[\$A-Za-z()\s]*([0-9,.]+))\s+[\$]*(?P<pricePerUnit>[\$A-Za-z()\s]*([0-9,.]+))[,]*\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([0-9,.]+))
   line: '^\s+(?P<description>.+)$'
   types:
      orderQty: float

@@ -2,7 +2,7 @@
 issuer: New World Company
 fields:
   static_type: Purchase Order
-  amount: \s+TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
+  amount: \s*TOTAL\s+[\$A-Za-z()]*([0-9,.]+)
   date: P.O.\s+Date\s+(\w+/\d{2}/\d{4})
   invoice_number: Number\s+([^\r\n]+)
   generalTerms: TERMS\s*:\s+([\S ]+)

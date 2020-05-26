@@ -22,7 +22,7 @@ tables:
   - start: INVOICE.+DATE
     end: BILL\s+TO
     body: \s*(?P<invoice_number>[A-Z0-9]+)\s+(?P<date>\d{1,2}\/\d{1,2}\/\d{1,4})
-  - start: BILL\s+TO.+TERM
+  - start: BILL\s+TO.+
     end: DESCRIPTION
     body: \s*(?P<buyerName>.+)\s+[0-9]+\s+(?P<paymentTerms>[\w ]+)
 
