@@ -1,12 +1,13 @@
 __author__ = 'bamboo'
 
+import os
 import re
 from datetime import datetime
 from functools import cmp_to_key
 
 from InvoiceExtractor.in2data import extract_data
 from InvoiceExtractor.in2data.extract.loader import read_templates
-from InvoiceExtractor.to_text import cv2json, __cmp_func
+from InvoiceExtractor.to_text import cv2json, __cmp_func, tesseract_converter
 
 
 def filter_date(obj, threshold=4):
@@ -79,10 +80,22 @@ def is_nextto_box(loc, hook_loc, type="BOTTOM", y_offset=80, x_offset=80):
 
 def format(sample, folder_templates="templates"):
     templates = read_templates(folder_templates)
-    ic2d = extract_data(sample, templates=templates)
+    extension = sample.split(".")[-1].strip().lower()
+    assert extension in ['pdf', 'jpg', 'png']
+    is_image = False
+    pdf_tmp = sample
+    if extension != 'pdf':
+        pdf_tmp = tesseract_converter(sample, is_topdf=True)
+        is_image = True
+    ic2d = extract_data(pdf_tmp, templates=templates)
+    if extension != 'pdf':
+        os.remove(pdf_tmp)
+
     try:
-        _, raw_loc = cv2json(sample)
-        del raw_loc['name']
+
+        _, raw_loc = cv2json(sample, is_image=is_image)
+        if 'name' in raw_loc:
+            del raw_loc['name']
 
         raw_loc = [[raw_loc[key]['value'], raw_loc[key]['location']] for key in raw_loc]
 
@@ -90,7 +103,7 @@ def format(sample, folder_templates="templates"):
         raw_loc_RIGHT = [[value, loc] for value, loc in raw_loc if "RIGHT" in is_at_position(loc)]
         raw_loc_LEFT = [[value, loc] for value, loc in raw_loc if "LEFT" in is_at_position(loc)]
         raw_loc_TOP_LEFT = [[value, loc] for value, loc in raw_loc if
-                            "TOP_LEFT" in is_at_position(loc)]
+                            "TOP_LEFT" in is_at_position(loc) and len(value)>2]
         raw_loc_MID = [[value, loc] for value, loc in raw_loc if "MID" in is_at_position(loc)]
 
         p_loc = {
@@ -162,6 +175,7 @@ def format(sample, folder_templates="templates"):
                 if len(value_loc) > 0:
                     ic2d[key_ic2d] = "\n".join([value for value, loc in value_loc])
     except:
+
         raise Exception()
     # print(ic2d)
 
@@ -289,7 +303,7 @@ def format(sample, folder_templates="templates"):
             output['items'] = lines
 
     if output['transactionInfo']['typeRefNo'] == "na":
-        if len(str(output).strip("quote"))>1:
+        if len(str(output).split("quote")) > 1:
             raise Exception("quote: double quote with missing closing one")
 
     return output

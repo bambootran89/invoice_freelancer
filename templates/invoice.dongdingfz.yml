@@ -20,7 +20,7 @@ lines:
   first_line: ^\s*(?P<description>[\S ]+)\s+(?P<hs_code>[0-9]+)\s+(?P<shipQty>[0-9]+)\s+(?P<uom>\w+)\s+(?P<color>[a-zA-Z\s\$]*)(?P<total>[\$A-Za-z()\s]*([\d]+))
   line: (?P<description>[\S ]+)\s+[\S\s]+\s+[a-zA-Z\s\$]*(?P<total>[\$A-Za-z()\s]*([\d]+))
 keywords:
-  - dongdingfz.com
+  - dongdingfz
 options:
   currency: USD
   decimal_separator: "."

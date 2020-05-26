@@ -18,7 +18,7 @@ def pdftohtml_converter(inputfile):
         pdf = None
         print(e)
 
-    subpro = subprocess.Popen(['pdftohtml', '-xml', "-fontfullname", "-nodrm" ,"-i", inputfile],
+    subpro = subprocess.Popen(['pdftohtml', '-xml', "-fontfullname", "-nodrm", "-i", inputfile],
                               stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT)
     stdout, stderr = subpro.communicate()
@@ -33,7 +33,7 @@ def pdftohtml_converter(inputfile):
                 _, _, ptw, pth = pdf.pages[number].MediaBox
                 ptw, pth = float(ptw), float(pth)
             except:
-                ptw, pth = 650, 850
+                ptw, pth = 850, 650
 
             for f in p.find_all('fontspec'):
                 r = [f.get('color'), f.get('family'), f.get('size')]
@@ -43,12 +43,12 @@ def pdftohtml_converter(inputfile):
             for line in p.find_all('text'):
                 ori_text = line.text
                 text = str(ori_text).rstrip()
-                w_ratio = 1.0*len(text)/len(ori_text)
+                w_ratio = 1.0 * len(text) / len(ori_text)
 
                 xmin = float(line.get('left')) * ptw / width
                 ymin = float(line.get('top')) * pth / height
                 h = float(line.get('height')) * pth / height
-                w = w_ratio* float(line.get('width')) * ptw / width
+                w = w_ratio * float(line.get('width')) * ptw / width
                 xmax = xmin + w
                 ymax = ymin + h
 
@@ -58,6 +58,83 @@ def pdftohtml_converter(inputfile):
             pages.append(r)
             page_size.append([ptw, pth])
     os.remove(inputfile.replace(".pdf", '.xml'))
+    return pages, page_size
+
+
+def tesseract_converter(inputfile, is_topdf=False):
+    pages = []
+    page_size = []
+    cmd_args = []
+    lang = 'eng'
+    tesseract_cmd = "tesseract"
+    if is_topdf:
+        extension = "pdf"
+        outputfile = "pdf_tmp"
+    else:
+        extension = "alto"
+        outputfile = "tmp"
+    cmd_args += (tesseract_cmd, "--oem","3", "--dpi", "300", inputfile, outputfile)
+    cmd_args += ('-l', lang)
+    cmd_args.append(extension)
+
+    subpro = subprocess.Popen(cmd_args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    stdout, stderr = subpro.communicate()
+    if is_topdf:
+        return outputfile+".pdf"
+    with open(outputfile+".xml", "r", encoding="utf-8") as f:
+        soup = BeautifulSoup(f.read(), "html.parser")
+        for p in soup.find_all('page'):
+            height = float(p.get('height'))
+            width = float(p.get('width'))
+
+            ptw, pth = 792, 612
+            r = []
+            for textline in p.find_all('textline'):
+                merge = ""
+                is_start = True
+                is_done = False
+                xmin = None
+                ymin = None
+                xmax = None
+                ymax = None
+                for line in textline.find_all('string'):
+                    ori_text = line.get("content")
+                    text = str(ori_text).rstrip()
+                    w_ratio = 1.0 * len(text) / len(ori_text)
+
+                    _xmin = float(line.get('hpos')) * ptw / width
+                    _ymin = float(line.get('vpos')) * pth / height
+                    h = float(line.get('height')) * pth / height
+                    w = w_ratio * float(line.get('width')) * ptw / width
+                    _xmax = _xmin + w
+                    _ymax = _ymin + h
+                    is_done = False
+                    font = ["XXXX", "YYYY"]
+                    if is_start:
+                        is_start = False
+                        xmin = _xmin
+                        ymin = _ymin
+                    elif _xmax - xmax >= 60:
+                        # break
+                        loc = [xmin, pth - ymax, xmax, pth - ymin]
+                        r.append([",".join([str(l) for l in loc]), merge] + font)
+                        xmin = _xmin
+                        ymin = _ymin
+                        merge = ""
+                        is_done = True
+                    merge = (merge + " " + text).strip()
+                    xmax = _xmax
+                    ymax = _ymax
+                if not is_done \
+                        and xmin is not None \
+                        and ymin is not None \
+                        and xmax is not None \
+                        and ymax is not None:
+                    loc = [xmin, pth - ymax, xmax, pth - ymin]
+                    r.append([",".join([str(l) for l in loc]), merge] + font)
+            pages.append(r)
+            page_size.append([ptw, pth])
+    os.remove(outputfile+".xml")
     return pages, page_size
 
 
@@ -105,9 +182,11 @@ def get_textline(a_l, page_size, pass_result={}, offset=0, count=0, drop_thresho
     return pass_result, off, count
 
 
-def cv2json(inputfile):
-    pages, p_size = pdftohtml_converter(inputfile)
-
+def cv2json(inputfile, is_image=False):
+    if is_image:
+        pages, p_size = tesseract_converter(inputfile)
+    else:
+        pages, p_size = pdftohtml_converter(inputfile)
     output = {}
     page_size = {}
     for i in range(len(pages)):
@@ -145,7 +224,6 @@ def __cmp_func(a, b):
         return 1
     else:
         return 0
-
 
 
 def grouper(iterable, texts, interval=2):

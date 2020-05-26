@@ -2,16 +2,15 @@
 # -*- coding: utf-8 -*-
 
 import argparse
-import shutil
-import os
-from os.path import join
 import logging
-
-from .input import pdftotext
+import os
+import re
+import shutil
+from os.path import join
 
 from InvoiceExtractor.in2data.extract.loader import read_templates
+from .input import pdftotext
 from .output import to_json
-
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +19,15 @@ input_mapping = {
 }
 
 output_mapping = {"json": to_json, "none": None}
+
+
+def auto_correct(input):
+    map_error_to_correct = {
+        r"P\\] -": r"DATE",
+    }
+    for key in map_error_to_correct:
+        input = re.sub(key, map_error_to_correct[key], input)
+    return input
 
 
 def extract_data(invoicefile, templates=None, input_module=pdftotext):
@@ -60,6 +68,7 @@ def extract_data(invoicefile, templates=None, input_module=pdftotext):
 
     # print(templates[0])
     extracted_str = input_module.to_text(invoicefile).decode("utf-8")
+    extracted_str = auto_correct(extracted_str)
     logger.debug("START pdftotext result ===========================")
     logger.debug(extracted_str)
     logger.debug("END pdftotext result =============================")
@@ -134,7 +143,7 @@ def create_parser():
         dest="filename",
         default="{date} {invoice_number} {desc}.pdf",
         help="Filename format to use when moving or copying processed PDFs."
-        'Default: "{date} {invoice_number} {desc}.pdf"',
+             'Default: "{date} {invoice_number} {desc}.pdf"',
     )
 
     parser.add_argument(
