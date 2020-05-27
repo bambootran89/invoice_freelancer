@@ -73,7 +73,7 @@ def tesseract_converter(inputfile, is_topdf=False):
     else:
         extension = "alto"
         outputfile = "tmp"
-    cmd_args += (tesseract_cmd, "--oem","3", "--dpi", "300", inputfile, outputfile)
+    cmd_args += (tesseract_cmd, "--oem","2", "--dpi", "300", inputfile, outputfile)
     cmd_args += ('-l', lang)
     cmd_args.append(extension)
 
