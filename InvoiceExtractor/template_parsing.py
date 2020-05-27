@@ -133,12 +133,13 @@ def format(sample, folder_templates="templates"):
                             if keyword in t[0]:
                                 hook_box = t
                                 break
+                        if len(hook_box)==0:
+                            continue
 
                         if "name" in key_ic2d.lower():
 
                             buff[key_ic2d] = [[value, loc] for value, loc in raw_loc
-                                              if
-                                              is_nextto_box(loc, hook_box[1], type=p2, y_offset=60)]
+                                              if is_nextto_box(loc, hook_box[1], type=p2, y_offset=60)]
                             buff[key_ic2d] = buff[key_ic2d][1:]
                             if len(buff[key_ic2d]) > 0:
                                 num = rules[key_ic2d].get('num', 1)

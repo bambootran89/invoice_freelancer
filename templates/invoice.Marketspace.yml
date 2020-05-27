@@ -9,7 +9,7 @@ fields:
   taxAmount: TAX\s+([0-9,.]+|[^\r\na-zA-Z]+)
   static_rule_fields: {"sellerName": {"rule":"TOP_LEFT"},
                          "sellerAddress": {"father": "sellerName","rule":"BOTTOM", "num":2},
-                         "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL TO"},
+                         "buyerName": {"rule":"LEFT_BOTTOM", "keyword":"BILL"},
                          "buyerAddress": {"father": "buyerName","rule":"BOTTOM", "num":2}}
   netAmount: \s+SUBTOTAL\s+[\$A-Za-z()]*([0-9,.]+)
 
@@ -20,7 +20,7 @@ lines:
 
 tables:
   - start: INVOICE.+DATE
-    end: BILL\s+TO
+    end: BILL\s*TO
     body: \s*(?P<invoice_number>[A-Z0-9]+)\s+(?P<date>\d{1,2}\/\d{1,2}\/\d{1,4})
   - start: BILL\s+TO.+
     end: DESCRIPTION
