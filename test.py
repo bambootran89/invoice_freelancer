@@ -4,6 +4,6 @@ import json
 
 if __name__ == '__main__':
     folder_templates = "./templates"
-    sample = "sample/Invoice1-1.jpg"
+    sample = "sample/mktSpace-1.jpg"
     result = format(sample, folder_templates=folder_templates)
     print("formated: ",json.dumps(result, indent=4, default=str, ensure_ascii=False))

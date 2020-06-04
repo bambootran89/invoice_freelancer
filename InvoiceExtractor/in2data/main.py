@@ -24,6 +24,7 @@ output_mapping = {"json": to_json, "none": None}
 def auto_correct(input):
     map_error_to_correct = {
         r"P\\] -": r"DATE",
+        r"INVOICE # by": r"INVOICE # DATE"
     }
     for key in map_error_to_correct:
         input = re.sub(key, map_error_to_correct[key], input)
